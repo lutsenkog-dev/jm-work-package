@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Збери робочий пакет</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1226);--ink:light-dark(#0d1530,#eef1fa);--mute:light-dark(#5a6383,#a6aecb);--eu:light-dark(#003399,#5b82ff);--sun:#ffcc00;--line:light-dark(#d6dbea,#2a3558);--card:light-dark(#f3f5fb,#141d3a);--ok:light-dark(#0a7a42,#4bd38a);--bad:light-dark(#c4122f,#ff6b7f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rubik,system-ui,sans-serif;line-height:1.08;margin:0}
+.wrap{max-width:1280px;margin:0 auto;padding:0 20px}
+button{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:2px solid var(--eu);background:transparent;color:var(--ink);cursor:pointer}
+button:focus-visible,.c:focus-visible,.z:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--eu);color:#fff;padding:26px 0 22px}
+header h1{font-size:clamp(30px,4.4vw,46px)}
+header p{margin:8px 0 0;max-width:820px;color:#dfe6ff}
+header b{color:var(--sun)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.bar button{border-color:#fff;color:#fff}
+.bar button.main{background:var(--sun);border-color:var(--sun);color:#0d1530}
+#score{font:700 20px Rubik,sans-serif;margin-left:auto}
+</style>
+<header><div class="wrap">
+<h1>Збери робочий пакет</h1>
+<p>Модуль Жана Моне з кібербезпеки: розкладіть <b>20 карток</b> по полях робочого пакета WP1, як у розділі 4 форми Part B. Перетягніть картку або торкніться її, а потім потрібного поля.</p>
+<div class="bar">
+<button class="main" id="check">Перевірити</button>
+<button id="answers">Показати відповіді</button>
+<button id="reset">Почати заново</button>
+<span id="score" aria-live="polite"></span>
+</div>
+</div></header>
+
+<style>
+main{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:22px;padding-top:22px;padding-bottom:28px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.pool{align-self:start;position:sticky;top:12px;border:2px dashed var(--line);border-radius:14px;padding:14px;min-height:120px}
+@media(max-width:860px){.pool{position:static}}
+.pool h2,.z h3{font-size:17px}
+.hint{font-size:13px;color:var(--mute);margin:4px 0 10px}
+.list{display:flex;flex-direction:column;gap:8px}
+.c{background:var(--card);border:2px solid transparent;border-left:5px solid var(--eu);border-radius:10px;padding:9px 11px;font-size:14.5px;line-height:1.35;cursor:grab;user-select:none;touch-action:manipulation}
+.c.sel{border-color:var(--sun);border-left-color:var(--sun);box-shadow:0 0 0 3px color-mix(in srgb,var(--sun) 35%,transparent)}
+.c.ok{border-left-color:var(--ok)}.c.ok::after{content:" ✓";color:var(--ok);font-weight:700}
+.c.no{border-left-color:var(--bad);border-color:var(--bad)}.c.no::after{content:" ✗";color:var(--bad);font-weight:700}
+.zones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-content:start}
+@media(max-width:560px){.zones{grid-template-columns:minmax(0,1fr)}}
+.z{border:2px solid var(--line);border-radius:14px;padding:12px;min-height:150px;cursor:pointer;transition:border-color .15s}
+.z.wide{grid-column:1/-1}
+.z.over,.z.ready{border-color:var(--eu)}
+.z.out{border-style:dashed;background:light-dark(#fff8f8,#1d1426)}
+.z h3 small{display:block;font:600 12.5px Inter,sans-serif;color:var(--eu);margin-top:2px}
+.z .list{min-height:40px}
+#why{grid-column:1/-1;background:var(--card);border-left:5px solid var(--sun);border-radius:10px;padding:12px 14px;font-size:15px}
+#why:empty{display:none}
+</style>
+<main class="wrap">
+<section class="pool" id="pool" data-z="pool" aria-label="Нерозкладені картки">
+<h2>Картки</h2>
+<p class="hint">Приклад ілюстративний: цифри й місяці умовні.</p>
+<div class="list"></div>
+</section>
+<section class="zones" id="zones" aria-label="Поля робочого пакета WP1">
+<div id="why" aria-live="polite"></div>
+</section>
+</main>
+
+<style>
+.gantt{border-top:6px solid var(--eu);padding:26px 0 30px}
+.gantt h2,.gl h2{font-size:clamp(24px,3vw,32px)}
+.gantt p{color:var(--mute);margin:6px 0 16px;max-width:820px}
+.g{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:6px 12px;align-items:center;font-size:14px}
+.trk{position:relative;height:26px;background:var(--card);border-radius:6px}
+.seg{position:absolute;top:4px;bottom:4px;background:var(--eu);border-radius:4px}
+.mk{position:absolute;top:-2px;transform:translateX(-50%);font:700 12px Inter,sans-serif;white-space:nowrap;background:var(--sun);color:#0d1530;border-radius:4px;padding:3px 5px}
+.mk.ms{background:var(--ink);color:var(--bg)}
+.axis{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+#gantt[hidden]{display:none}
+.locked{color:var(--mute);font-size:15px}
+</style>
+<section class="gantt"><div class="wrap">
+<h2>Як це лягає на графік</h2>
+<p>У формі графік (Timetable) ведуть у місяцях проєкту: M1 — перший місяць, M36 — останній. Біля кожного результату й віхи стоїть місяць, до якого ви зобов’язуєтеся їх досягти.</p>
+<p class="locked" id="lock">Графік відкриється, коли всі картки стоять правильно, або після «Показати відповіді».</p>
+<div id="gantt" hidden>
+<div class="g" id="grows"></div>
+<div class="g" style="margin-top:4px"><span></span><div class="axis"><span>M1</span><span>M12</span><span>M24</span><span>M36</span></div></div>
+</div>
+</div></section>
+
+<style>
+.gl{background:var(--card);padding:26px 0 40px}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin-top:16px}
+.t{background:var(--bg);border-radius:12px;padding:14px}
+.t h3{font-size:18px}.t h3 span{display:block;font:600 13px Inter,sans-serif;color:var(--eu);margin-top:3px}
+.t p{margin:8px 0 0;font-size:14.5px}
+.t q{display:block;margin-top:8px;font-size:13px;color:var(--mute);font-style:italic}
+</style>
+<section class="gl"><div class="wrap">
+<h2>Словничок розділу 4</h2>
+<div class="terms" id="terms"></div>
+</div></section>
+
+<script>
+{
+const Z=[
+ {id:'obj',h:'Цілі пакета',en:'Objectives',d:'До яких конкретних цілей з 1.2 веде пакет. Ті самі формулювання, не нові цілі.'},
+ {id:'task',h:'Таски',en:'Tasks · T1.1, T1.2…',d:'Робота, яку виконує команда: коротка назва і номер.'},
+ {id:'ms',h:'Віхи',en:'Milestones · MS',d:'Контрольна точка, після якої починається наступна фаза. Має місяць і засіб підтвердження.'},
+ {id:'del',h:'Результати',en:'Deliverables · D1.1…',d:'Те, що ви завантажите на Портал як доказ роботи до визначеного місяця. Для модулів — 3–5.'},
+ {id:'ev',h:'Події',en:'Events · E1.1…',d:'Заходи з учасниками: тип, тривалість, кількість учасників — в окремій таблиці.'},
+ {id:'out',h:'Не для розділу 4',en:'або не так, як тут написано',d:'Те, що не належить до робочого пакета або має бути в іншому місці заявки.'}
+];
+const C=[
+ ['o1','obj','Студенти спеціальності «Кібербезпека» вміють перевіряти програмний продукт на відповідність Регламенту ЄС про кіберстійкість','Це конкретна ціль з 1.2. У полі Objectives пакета її не переписують по-новому, а просто перелічують.'],
+ ['o2','obj','Розробники ІТ-компаній регіону знають, які вимоги CRA стосуються їхніх продуктів','Ціль для аудиторії поза університетом — підтримує другу й четверту цілі Жана Моне. Береться з таблиці 1.2.'],
+ ['o3','obj','Органи влади отримують аналітичні висновки щодо впровадження CRA в Україні','Ціль «знання для політики ЄС». Це зміна для людей, а записка, яка до неї веде, — результат.'],
+ ['t1','task','T1.1 Розробка програми модуля і навчальних матеріалів','Таск — робота команди. Форма просить коротку назву і номер для кожного таску.'],
+ ['t2','task','T1.2 Викладання модуля: 40 годин на рік, три роки','Викладання — основний таск модуля. Окремі лекції не розписують: вони всередині цього таску.'],
+ ['t3','task','T1.3 Відкриті лекції для ІТ-спільноти регіону','Таск, через який проводять події. Сама подія з датою й кількістю учасників іде в таблицю Events.'],
+ ['t4','task','T1.4 Круглий стіл з посадовцями і підготовка аналітичної записки','Таск об’єднує роботу; її продукти — подія E1.2 і результат D1.3.'],
+ ['t5','task','T1.5 Поширення результатів і публікація матеріалів як OER','Поширення — окремий таск усередині того самого WP1: для модулів рекомендовано лише один пакет.'],
+ ['t6','task','T1.6 Моніторинг, оцінювання і звітність','Управління й моніторинг теж таск у WP1. Тут збирають дані для індикаторів з 1.2 і 2.1.2.'],
+ ['m1','ms','MS1 Модуль затверджено вченою радою · M4 · підтвердження: витяг з протоколу','Віха — момент, після якого можна починати викладання. Протокол тут — засіб підтвердження, а не результат.'],
+ ['m2','ms','MS2 Завершено перший рік викладання · M12 · підтвердження: звіт про опитування студентів','Віха позначає завершення фази. Для простих проєктів віхи можна не вказувати, але одна-дві допомагають показати логіку.'],
+ ['d1','del','D1.1 Програма модуля і силабус · англ., PDF · M4','Результат, який можна завантажити на Портал. Для документів форма просить формат, мову, обсяг.'],
+ ['d2','del','D1.2 Пакет навчальних матеріалів як OER під CC BY · англ., онлайн · M14','Обов’язкова вимога Посібника (с. 15) стає перевірним результатом із датою.'],
+ ['d3','del','D1.3 Аналітична записка щодо впровадження CRA · ≈10 с. · M30','Продукт для посадовців. Ціль o3 — зміна, а записка — те, що ви здаєте.'],
+ ['d4','del','D1.4 Звіт про відкриті заходи: порядок денний, списки присутніх, оцінювання · M36','Події не здають по одній: форма радить для заходів описувати пакет доказів — запрошення, порядок денний, списки, звіт.'],
+ ['e1','ev','E1.1 Відкрита лекція «CRA для ІТ-бізнесу» · 1 день · 60 учасників','Подія з таблиці Events: тип, тема, тривалість, кількість учасників.'],
+ ['e2','ev','E1.2 Круглий стіл з посадовцями та ІТ-асоціацією · 1 день · 25 учасників','Подія, що забезпечує діалог із посадовцями — вимогу відкритості (Посібник, с. 385).'],
+ ['x1','out','Протокол засідання кафедри про старт проєкту','Внутрішній робочий документ. Форма прямо каже не включати протоколи й робочі папери в результати.'],
+ ['x2','out','Кожна з 14 лекцій модуля як окремий результат','Це дрібні підпункти. Для модулів рекомендовано 3–5 результатів на весь проєкт.'],
+ ['x3','out','Індикатор: виконані аудити відповідності CRA, 0 → 90','Індикатор живе в таблиці 1.2 і в 2.1.2. У пакеті на нього можна лише послатися як на засіб підтвердження віхи.'],
+ ['x4','out','Субпідряд: найняти тренінгову агенцію для викладання курсу','Субпідряд для модулів не застосовується (n/a). Викладання — робота самої команди.'],
+ ['x5','out','Окремий робочий пакет WP2 «Менеджмент»','Для модулів шаблон рекомендує лише один пакет: менеджмент, викладання й поширення — таски в WP1.']
+];
+const G=[
+ ['T1.1 Програма і матеріали',[[1,4]],[['D1.1 · ◆ MS1',4]]],
+ ['T1.2 Викладання',[[5,9],[17,21],[29,33]],[['MS2',12,1]]],
+ ['T1.3 Відкриті лекції',[[11,11],[23,23],[35,35]],[['E1.1',11]]],
+ ['T1.4 Круглий стіл і записка',[[24,30]],[['E1.2',26],['D1.3',30]]],
+ ['T1.5 Поширення, OER',[[10,36]],[['D1.2',14]]],
+ ['T1.6 Моніторинг і звітність',[[1,36]],[['D1.4',36]]]
+];
+const T=[
+ ['Робочий пакет','work package, WP','Велика частина проєкту з власною ціллю, тасками й результатами. Для модулів рекомендовано один пакет — WP1 з акронімом проєкту як назвою.','«A work package means a major sub-division of the project»'],
+ ['Таск','task, також «завдання»','Конкретна робота команди з номером T1.1, T1.2… і зазначенням, хто її виконує.','«Be specific and give a short name and number for each task»'],
+ ['Віха','milestone, «контрольна точка»','Момент, який показує, що фаза завершена і можна йти далі. Має місяць і засіб підтвердження. Для простих проєктів — необов’язково.','«control points in the project that help to chart progress»'],
+ ['Результат','deliverable, також «продукт»','Те, що ви завантажите на Портал до визначеного місяця як доказ виконаної роботи. Для модулів — 3–5 на весь проєкт.','«project outputs which are submitted to show project progress»'],
+ ['Подія','event','Захід з учасниками з окремої таблиці Events: тип, тема, місце, тривалість, кількість учасників.','«Give more details on the type, location, number of persons attending»'],
+ ['Місяць проєкту','project month, M1…M36','Графік ведуть не в календарних місяцях, а від старту проєкту: M1 — завжди перший місяць.','«Month 1 marks always the start of the project»']
+];
+const by=Object.fromEntries(C.map(c=>[c[0],c]));
+let place={},checked=false,sel=null;
+const $=s=>document.querySelector(s),esc=s=>s;
+const zones=$('#zones');
+zones.insertAdjacentHTML('beforeend',Z.map(z=>`<div class="z${z.id==='out'?' out wide':''}" data-z="${z.id}" tabindex="0" role="button" aria-label="${z.h}"><h3>${z.h}<small>${z.en}</small></h3><p class="hint">${z.d}</p><div class="list"></div></div>`).join(''));
+$('#terms').innerHTML=T.map(t=>`<div class="t"><h3>${t[0]}<span>${t[1]}</span></h3><p>${t[2]}</p><q>${t[3]}</q></div>`).join('');
+const order=C.map(c=>c[0]).sort(()=>Math.random()-.5);
+function render(){
+  document.querySelectorAll('[data-z] .list').forEach(l=>l.innerHTML='');
+  let ok=0,placed=0;
+  for(const id of order){
+    const c=by[id],z=place[id]||'pool',st=checked&&z!=='pool'?(z===c[1]?' ok':' no'):'';
+    if(z!=='pool')placed++; if(z===c[1])ok++;
+    document.querySelector(`[data-z="${z}"] .list`).insertAdjacentHTML('beforeend',`<div class="c${st}${sel===id?' sel':''}" draggable="true" tabindex="0" data-id="${id}">${c[2]}</div>`);
+  }
+  document.querySelectorAll('.z').forEach(e=>e.classList.toggle('ready',!!sel));
+  $('#score').textContent=checked?`Правильно: ${ok} з ${C.length}`:`Розкладено: ${placed} з ${C.length}`;
+  const done=ok===C.length;
+  $('#gantt').hidden=!done;$('#lock').hidden=done;
+  if(done)$('#why').textContent||($('#why').textContent='Усе на місці! Подивіться нижче, як ці таски, віхи й результати лягають на графік проєкту.');
+}
+function move(id,z){if(!id)return;if(z==='pool')delete place[id];else place[id]=z;sel=null;checked=false;$('#why').textContent='';render()}
+function explain(id){const c=by[id],z=Z.find(z=>z.id===c[1]);$('#why').innerHTML='';const b=document.createElement('b');b.textContent=(place[id]===c[1]?'✓ ':'✗ Правильне поле: '+z.h+'. ');$('#why').append(b,c[3])}
+document.addEventListener('click',e=>{
+  const card=e.target.closest('.c');
+  if(card){e.stopPropagation();const id=card.dataset.id;if(checked&&place[id]){explain(id);return}sel=sel===id?null:id;render();return}
+  const z=e.target.closest('[data-z]');if(z&&sel)move(sel,z.dataset.z);
+});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const t=e.target;if(t.classList?.contains('c')||t.classList?.contains('z')){e.preventDefault();t.click()}});
+document.addEventListener('dragstart',e=>{const c=e.target.closest?.('.c');if(c){e.dataTransfer.setData('text/plain',c.dataset.id);e.dataTransfer.effectAllowed='move'}});
+document.addEventListener('dragover',e=>{const z=e.target.closest?.('[data-z]');if(z){e.preventDefault();document.querySelectorAll('.over').forEach(o=>o.classList.remove('over'));z.classList.add('over')}});
+document.addEventListener('dragleave',e=>{const z=e.target.closest?.('[data-z]');if(z&&!z.contains(e.relatedTarget))z.classList.remove('over')});
+document.addEventListener('drop',e=>{const z=e.target.closest?.('[data-z]');if(z){e.preventDefault();z.classList.remove('over');move(e.dataTransfer.getData('text/plain'),z.dataset.z)}});
+$('#check').onclick=()=>{checked=true;sel=null;const n=Object.keys(place).length;$('#why').textContent=n<C.length?`Перевірено ${n} розкладених карток. Торкніться картки з ✗ або ✓, щоб побачити пояснення.`:'Торкніться будь-якої картки, щоб побачити, чому вона тут.';render()};
+$('#answers').onclick=()=>{C.forEach(c=>place[c[0]]=c[1]);checked=true;sel=null;$('#why').textContent='Відповіді показано. Торкніться картки, щоб прочитати пояснення.';render()};
+$('#reset').onclick=()=>{place={};checked=false;sel=null;$('#why').textContent='';render()};
+$('#grows').innerHTML=G.map(([n,segs,mk])=>`<span>${n}</span><div class="trk">${segs.map(([a,b])=>`<i class="seg" style="left:${(a-1)/36*100}%;width:${(b-a+1)/36*100}%"></i>`).join('')}${mk.map(([l,m,ms])=>`<b class="mk${ms?' ms':''}" style="left:${(m-.5)/36*100}%">${ms?'◆ ':''}${l}</b>`).join('')}</div>`).join('');
+render();
+}
+</script>
+</body>
+</html>

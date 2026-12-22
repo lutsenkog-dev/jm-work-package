@@ -3,36 +3,143 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Збери робочий пакет</title>
+<title>Вправи: work package і project management · Jean Monnet</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0b1226);--ink:light-dark(#0d1530,#eef1fa);--mute:light-dark(#5a6383,#a6aecb);--eu:light-dark(#003399,#5b82ff);--sun:#ffcc00;--line:light-dark(#d6dbea,#2a3558);--card:light-dark(#f3f5fb,#141d3a);--ok:light-dark(#0a7a42,#4bd38a);--bad:light-dark(#c4122f,#ff6b7f)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Rubik,system-ui,sans-serif;line-height:1.08;margin:0}
-.wrap{max-width:1280px;margin:0 auto;padding:0 20px}
-button{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:2px solid var(--eu);background:transparent;color:var(--ink);cursor:pointer}
-button:focus-visible,.c:focus-visible,.z:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+.back{display:inline-block;color:#fff;font:600 15px Inter,sans-serif;text-decoration:none;margin-bottom:8px;padding:6px 0}
+.back:focus-visible{outline:3px solid var(--sun)}
+#home header{background:var(--eu);color:#fff;padding:34px 0 30px}
+#home .wrap{max-width:980px;margin:0 auto;padding:0 20px}
+#home h1{font-size:clamp(28px,4.6vw,44px)}
+#home header p{margin:10px 0 0;color:#dfe6ff;max-width:720px}
+#home .menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;padding:26px 0 40px}
+#home .menu a{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:18px;padding:22px;min-height:44px}
+#home .menu a:hover,#home .menu a:focus-visible{border-color:var(--eu);outline:none}
+#home .menu .n{font:700 14px Inter,sans-serif;color:var(--eu)}
+#home .menu h2{font-size:26px}
+#home .menu .go{margin-top:auto;align-self:flex-start;background:var(--sun);color:#0d1530;font-weight:600;border-radius:10px;padding:10px 16px}
+#home footer{color:var(--mute);font-size:13px;padding-bottom:30px}
+</style>
+<style>
+#v-wp h1,#v-wp h2,#v-wp h3{font-family:Rubik,system-ui,sans-serif;line-height:1.08;margin:0}
+#v-wp .wrap{max-width:1280px;margin:0 auto;padding:0 20px}
+#v-wp button{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:2px solid var(--eu);background:transparent;color:var(--ink);cursor:pointer}
+#v-wp button:focus-visible,#v-wp .c:focus-visible,#v-wp .z:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+#v-wp header{background:var(--eu);color:#fff;padding:26px 0 22px}
+#v-wp header h1{font-size:clamp(30px,4.4vw,46px)}
+#v-wp header p{margin:8px 0 0;max-width:820px;color:#dfe6ff}
+#v-wp header b{color:var(--sun)}
+#v-wp .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+#v-wp .bar button{border-color:#fff;color:#fff}
+#v-wp .bar button.main{background:var(--sun);border-color:var(--sun);color:#0d1530}
+#v-wp #score{font:700 20px Rubik,sans-serif;margin-left:auto}
+#v-wp main{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:22px;padding-top:22px;padding-bottom:28px}
+@media(max-width:860px){#v-wp main{grid-template-columns:minmax(0,1fr)}}
+#v-wp .pool{align-self:start;position:sticky;top:12px;border:2px dashed var(--line);border-radius:14px;padding:14px;min-height:120px}
+@media(max-width:860px){#v-wp .pool{position:static}}
+#v-wp .pool h2,#v-wp .z h3{font-size:17px}
+#v-wp .hint{font-size:13px;color:var(--mute);margin:4px 0 10px}
+#v-wp .list{display:flex;flex-direction:column;gap:8px}
+#v-wp .c{background:var(--card);border:2px solid transparent;border-left:5px solid var(--eu);border-radius:10px;padding:9px 11px;font-size:14.5px;line-height:1.35;cursor:grab;user-select:none;touch-action:manipulation}
+#v-wp .c.sel{border-color:var(--sun);border-left-color:var(--sun);box-shadow:0 0 0 3px color-mix(in srgb,var(--sun) 35%,transparent)}
+#v-wp .c.ok{border-left-color:var(--ok)}
+#v-wp .c.ok::after{content:" ✓";color:var(--ok);font-weight:700}
+#v-wp .c.no{border-left-color:var(--bad);border-color:var(--bad)}
+#v-wp .c.no::after{content:" ✗";color:var(--bad);font-weight:700}
+#v-wp .zones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-content:start}
+@media(max-width:560px){#v-wp .zones{grid-template-columns:minmax(0,1fr)}}
+#v-wp .z{border:2px solid var(--line);border-radius:14px;padding:12px;min-height:150px;cursor:pointer;transition:border-color .15s}
+#v-wp .z.wide{grid-column:1/-1}
+#v-wp .z.over,#v-wp .z.ready{border-color:var(--eu)}
+#v-wp .z.out{border-style:dashed;background:light-dark(#fff8f8,#1d1426)}
+#v-wp .z h3 small{display:block;font:600 12.5px Inter,sans-serif;color:var(--eu);margin-top:2px}
+#v-wp .z .list{min-height:40px}
+#v-wp #why{grid-column:1/-1;background:var(--card);border-left:5px solid var(--sun);border-radius:10px;padding:12px 14px;font-size:15px}
+#v-wp #why:empty{display:none}
+#v-wp .gantt{border-top:6px solid var(--eu);padding:26px 0 30px}
+#v-wp .gantt h2,#v-wp .gl h2{font-size:clamp(24px,3vw,32px)}
+#v-wp .gantt p{color:var(--mute);margin:6px 0 16px;max-width:820px}
+#v-wp .g{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:6px 12px;align-items:center;font-size:14px}
+#v-wp .trk{position:relative;height:26px;background:var(--card);border-radius:6px}
+#v-wp .seg{position:absolute;top:4px;bottom:4px;background:var(--eu);border-radius:4px}
+#v-wp .mk{position:absolute;top:-2px;transform:translateX(-50%);font:700 12px Inter,sans-serif;white-space:nowrap;background:var(--sun);color:#0d1530;border-radius:4px;padding:3px 5px}
+#v-wp .mk.ms{background:var(--ink);color:var(--bg)}
+#v-wp .axis{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+#v-wp #gantt[hidden]{display:none}
+#v-wp .locked{color:var(--mute);font-size:15px}
+#v-wp .gl{background:var(--card);padding:26px 0 40px}
+#v-wp .terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin-top:16px}
+#v-wp .t{background:var(--bg);border-radius:12px;padding:14px}
+#v-wp .t h3{font-size:18px}
+#v-wp .t h3 span{display:block;font:600 13px Inter,sans-serif;color:var(--eu);margin-top:3px}
+#v-wp .t p{margin:8px 0 0;font-size:14.5px}
+#v-wp .t q{display:block;margin-top:8px;font-size:13px;color:var(--mute);font-style:italic}
+</style>
+<style>
+#v-co h1,#v-co h2,#v-co h3{font-family:Rubik,system-ui,sans-serif;line-height:1.1;margin:0}
+#v-co .wrap{max-width:880px;margin:0 auto;padding:0 18px}
+#v-co button{font:600 16px Inter,system-ui,sans-serif;min-height:48px;padding:10px 18px;border-radius:12px;border:2px solid var(--eu);background:transparent;color:var(--ink);cursor:pointer;text-align:left}
+#v-co button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+#v-co button.main{background:var(--sun);border-color:var(--sun);color:#0d1530;text-align:center}
+#v-co header{background:var(--eu);color:#fff;padding:18px 0 16px}
+#v-co header h1{font-size:clamp(22px,4.5vw,32px)}
+#v-co header p{margin:6px 0 0;color:#dfe6ff;font-size:15px}
+#v-co .tl{position:relative;height:28px;margin-top:14px;background:rgba(255,255,255,.18);border-radius:8px}
+#v-co .tl .fill{position:absolute;left:0;top:0;bottom:0;background:rgba(255,204,0,.55);border-radius:8px;transition:width .4s}
+#v-co .tl .dot{position:absolute;top:4px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#fff;color:#003399;font:700 10px/20px Inter,sans-serif;text-align:center}
+#v-co .tl .dot.done{background:var(--sun)}
+#v-co .tl .dot.now{outline:3px solid var(--sun)}
+#v-co .axis{display:flex;justify-content:space-between;font-size:12px;color:#dfe6ff;margin-top:4px}
+#v-co .meters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+#v-co .m{background:var(--card);border-radius:12px;padding:10px 12px}
+#v-co .m b{display:flex;justify-content:space-between;font-size:14px}
+#v-co .bar{height:10px;background:var(--line);border-radius:6px;margin-top:6px;overflow:hidden}
+#v-co .bar i{display:block;height:100%;background:var(--eu);transition:width .4s}
+#v-co .card{background:var(--card);border-radius:16px;padding:18px}
+#v-co .mon{display:inline-block;font:700 14px Inter,sans-serif;background:var(--eu);color:#fff;border-radius:999px;padding:4px 12px}
+#v-co .ev h2{font-size:clamp(21px,4vw,28px);margin:10px 0 8px}
+#v-co .opts{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+#v-co .opts button b{color:var(--eu);margin-right:6px}
+#v-co .fb{margin-top:14px;border-left:5px solid var(--sun);background:var(--bg);border-radius:10px;padding:12px 14px}
+#v-co .fb .tag{display:inline-block;font-size:13px;font-weight:600;border:1.5px solid var(--eu);color:var(--eu);border-radius:999px;padding:2px 10px;margin:0 6px 6px 0}
+#v-co .fb .d{font-weight:600;margin:4px 0}
+#v-co .fb .up{color:var(--ok)}
+#v-co .fb .dn{color:var(--bad)}
+#v-co .fb q{display:block;font-style:italic;color:var(--mute);margin-top:8px;quotes:"«" "»"}
+#v-co .chosen{border-color:var(--sun)!important;background:color-mix(in srgb,var(--sun) 18%,transparent)!important}
+#v-co .opts button:disabled{opacity:.55;cursor:default}
+#v-co .opts button.chosen:disabled{opacity:1}
+#v-co .next{margin-top:14px;width:100%}
+#v-co .res li{margin-bottom:10px}
+#v-co .res .s{font-style:italic}
+#v-co footer{color:var(--mute);font-size:13px;padding:18px 0 30px}
 </style>
 </head>
 <body>
-
-<style>
-header{background:var(--eu);color:#fff;padding:26px 0 22px}
-header h1{font-size:clamp(30px,4.4vw,46px)}
-header p{margin:8px 0 0;max-width:820px;color:#dfe6ff}
-header b{color:var(--sun)}
-.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
-.bar button{border-color:#fff;color:#fff}
-.bar button.main{background:var(--sun);border-color:var(--sun);color:#0d1530}
-#score{font:700 20px Rubik,sans-serif;margin-left:auto}
-</style>
+<div id="home">
 <header><div class="wrap">
+<h1>Вправи до заявки Жана Моне</h1>
+<p>Розділ 4 «Work plan» і підрозділ 2.1.2 «Project management, quality assurance, monitoring and evaluation». Оберіть вправу, яку називає ведучий.</p>
+</div></header>
+<div class="wrap">
+<nav class="menu" aria-label="Вправи">
+<a href="#coordinator"><span class="n">Вправа 1 · 10 хв · Project management</span><h2>Координатор модуля: 36 місяців за 10 хвилин</h2><p>8 подій проєкту, на кожну — одне з трьох рішень. Що це: management, quality assurance чи M&amp;E, і як описати в 2.1.2.</p><span class="go">Відкрити</span></a>
+<a href="#wp"><span class="n">Вправа 2 · 10 хв · Work package</span><h2>Збери робочий пакет</h2><p>Розкладіть 22 картки модуля по полях WP1: Objectives, Tasks, Milestones, Deliverables, Events.</p><span class="go">Відкрити</span></a>
+</nav>
+<footer>Приклади й цифри ілюстративні. Нічого не зберігається і не надсилається.</footer>
+</div>
+</div>
+<div id="v-wp" hidden>
+<header><div class="wrap"><a href="#" class="back">← До вправ</a>
 <h1>Збери робочий пакет</h1>
-<p>Модуль Жана Моне з кібербезпеки: розкладіть <b>20 карток</b> по полях робочого пакета WP1, як у розділі 4 форми Part B. Перетягніть картку або торкніться її, а потім потрібного поля.</p>
+<p>Модуль Жана Моне з кібербезпеки: розкладіть <b>22 картки</b> по полях робочого пакета (work package) WP1, як у розділі 4 форми Part B. Перетягніть картку або торкніться її, а потім потрібного поля.</p>
 <div class="bar">
 <button class="main" id="check">Перевірити</button>
 <button id="answers">Показати відповіді</button>
@@ -41,29 +148,7 @@ header b{color:var(--sun)}
 </div>
 </div></header>
 
-<style>
-main{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:22px;padding-top:22px;padding-bottom:28px}
-@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
-.pool{align-self:start;position:sticky;top:12px;border:2px dashed var(--line);border-radius:14px;padding:14px;min-height:120px}
-@media(max-width:860px){.pool{position:static}}
-.pool h2,.z h3{font-size:17px}
-.hint{font-size:13px;color:var(--mute);margin:4px 0 10px}
-.list{display:flex;flex-direction:column;gap:8px}
-.c{background:var(--card);border:2px solid transparent;border-left:5px solid var(--eu);border-radius:10px;padding:9px 11px;font-size:14.5px;line-height:1.35;cursor:grab;user-select:none;touch-action:manipulation}
-.c.sel{border-color:var(--sun);border-left-color:var(--sun);box-shadow:0 0 0 3px color-mix(in srgb,var(--sun) 35%,transparent)}
-.c.ok{border-left-color:var(--ok)}.c.ok::after{content:" ✓";color:var(--ok);font-weight:700}
-.c.no{border-left-color:var(--bad);border-color:var(--bad)}.c.no::after{content:" ✗";color:var(--bad);font-weight:700}
-.zones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-content:start}
-@media(max-width:560px){.zones{grid-template-columns:minmax(0,1fr)}}
-.z{border:2px solid var(--line);border-radius:14px;padding:12px;min-height:150px;cursor:pointer;transition:border-color .15s}
-.z.wide{grid-column:1/-1}
-.z.over,.z.ready{border-color:var(--eu)}
-.z.out{border-style:dashed;background:light-dark(#fff8f8,#1d1426)}
-.z h3 small{display:block;font:600 12.5px Inter,sans-serif;color:var(--eu);margin-top:2px}
-.z .list{min-height:40px}
-#why{grid-column:1/-1;background:var(--card);border-left:5px solid var(--sun);border-radius:10px;padding:12px 14px;font-size:15px}
-#why:empty{display:none}
-</style>
+
 <main class="wrap">
 <section class="pool" id="pool" data-z="pool" aria-label="Нерозкладені картки">
 <h2>Картки</h2>
@@ -75,19 +160,7 @@ main{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:22px;p
 </section>
 </main>
 
-<style>
-.gantt{border-top:6px solid var(--eu);padding:26px 0 30px}
-.gantt h2,.gl h2{font-size:clamp(24px,3vw,32px)}
-.gantt p{color:var(--mute);margin:6px 0 16px;max-width:820px}
-.g{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:6px 12px;align-items:center;font-size:14px}
-.trk{position:relative;height:26px;background:var(--card);border-radius:6px}
-.seg{position:absolute;top:4px;bottom:4px;background:var(--eu);border-radius:4px}
-.mk{position:absolute;top:-2px;transform:translateX(-50%);font:700 12px Inter,sans-serif;white-space:nowrap;background:var(--sun);color:#0d1530;border-radius:4px;padding:3px 5px}
-.mk.ms{background:var(--ink);color:var(--bg)}
-.axis{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
-#gantt[hidden]{display:none}
-.locked{color:var(--mute);font-size:15px}
-</style>
+
 <section class="gantt"><div class="wrap">
 <h2>Як це лягає на графік</h2>
 <p>У формі графік (Timetable) ведуть у місяцях проєкту: M1 — перший місяць, M36 — останній. Біля кожного результату й віхи стоїть місяць, до якого ви зобов’язуєтеся їх досягти.</p>
@@ -98,27 +171,34 @@ main{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:22px;p
 </div>
 </div></section>
 
-<style>
-.gl{background:var(--card);padding:26px 0 40px}
-.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin-top:16px}
-.t{background:var(--bg);border-radius:12px;padding:14px}
-.t h3{font-size:18px}.t h3 span{display:block;font:600 13px Inter,sans-serif;color:var(--eu);margin-top:3px}
-.t p{margin:8px 0 0;font-size:14.5px}
-.t q{display:block;margin-top:8px;font-size:13px;color:var(--mute);font-style:italic}
-</style>
+
 <section class="gl"><div class="wrap">
 <h2>Словничок розділу 4</h2>
 <div class="terms" id="terms"></div>
 </div></section>
-
+</div>
+<div id="v-co" hidden>
+<header><div class="wrap"><a href="#" class="back">← До вправ</a>
+<h1>Координатор модуля: 36 місяців за 10 хвилин</h1>
+<p>Ви координуєте модуль Жана Моне з кібербезпеки. Проєкт іде місяць за місяцем — реагуйте на події.</p>
+<div class="tl" id="tl"><div class="fill" id="fill"></div></div>
+<div class="axis"><span>M1</span><span>M12</span><span>M24</span><span>M36</span></div>
+</div></header>
+<main class="wrap">
+<div class="meters" id="meters"></div>
+<section id="stage" aria-live="polite"></section>
+</main>
+<footer class="wrap">Навчальна вправа до тренінгу з підготовки заявок Erasmus+ Jean Monnet. Події та цифри ілюстративні. Нічого не зберігається і не надсилається.</footer>
+</div>
 <script>
+
 {
 const Z=[
- {id:'obj',h:'Цілі пакета',en:'Objectives',d:'До яких конкретних цілей з 1.2 веде пакет. Ті самі формулювання, не нові цілі.'},
- {id:'task',h:'Таски',en:'Tasks · T1.1, T1.2…',d:'Робота, яку виконує команда: коротка назва і номер.'},
- {id:'ms',h:'Віхи',en:'Milestones · MS',d:'Контрольна точка, після якої починається наступна фаза. Має місяць і засіб підтвердження.'},
- {id:'del',h:'Результати',en:'Deliverables · D1.1…',d:'Те, що ви завантажите на Портал як доказ роботи до визначеного місяця. Для модулів — 3–5.'},
- {id:'ev',h:'Події',en:'Events · E1.1…',d:'Заходи з учасниками: тип, тривалість, кількість учасників — в окремій таблиці.'},
+ {id:'obj',h:'Objectives',en:'цілі, до яких веде пакет',d:'До яких конкретних цілей з 1.2 веде пакет. Ті самі формулювання, не нові цілі.'},
+ {id:'task',h:'Tasks',en:'T1.1, T1.2… · робота команди',d:'Робота, яку виконує команда: коротка назва і номер.'},
+ {id:'ms',h:'Milestones',en:'MS · віхи, контрольні точки',d:'Контрольна точка, після якої починається наступна фаза. Має місяць і засіб підтвердження.'},
+ {id:'del',h:'Deliverables',en:'D1.1… · результати, які здаєте',d:'Те, що ви завантажите на Портал як доказ роботи до визначеного місяця. Для модулів — 3–5.'},
+ {id:'ev',h:'Events',en:'E1.1… · заходи з учасниками',d:'Заходи з учасниками: тип, тривалість, кількість учасників — в окремій таблиці.'},
  {id:'out',h:'Не для розділу 4',en:'або не так, як тут написано',d:'Те, що не належить до робочого пакета або має бути в іншому місці заявки.'}
 ];
 const C=[
@@ -199,6 +279,130 @@ $('#answers').onclick=()=>{C.forEach(c=>place[c[0]]=c[1]);checked=true;sel=null;
 $('#reset').onclick=()=>{place={};checked=false;sel=null;$('#why').textContent='';render()};
 $('#grows').innerHTML=G.map(([n,segs,mk])=>`<span>${n}</span><div class="trk">${segs.map(([a,b])=>`<i class="seg" style="left:${(a-1)/36*100}%;width:${(b-a+1)/36*100}%"></i>`).join('')}${mk.map(([l,m,ms])=>`<b class="mk${ms?' ms':''}" style="left:${(m-.5)/36*100}%">${ms?'◆ ':''}${l}</b>`).join('')}</div>`).join('');
 render();
+}
+
+</script>
+<script>
+
+{
+const MET=[['t','Строки'],['q','Якість'],['i','Рух до indicators']];
+const E=[
+ {m:5,tag:['Project management','Milestone MS1'],h:'Силабус досі не затверджено, а семестр уже почався',x:'Засідання вченої ради перенесли. Milestone MS1 «Модуль затверджено» мав бути в M4.',
+  o:[['Почати викладати за незатвердженою програмою',[10,-10,0],'Строки збережено, але години можуть не зарахувати, а MS1 формально не досягнуто. Експерт і агентство чекають механізму, а не обходу правил.'],
+     ['Координатор ескалює питання до декана, позачергове засідання за 2 тижні; перші заняття — вступні теми',[-5,5,5],'Сильний вибір: є механізм ескалації і запасний план. Саме так варто описати управління в 2.1.2.',1],
+     ['Перенести модуль на наступний семестр',[-20,5,-10],'Якість збережено, але втрачено пів року: рік 1 не дасть 40 годин, а це мінімальна умова для модулів.']],
+  s:'Any delay in key milestones will be escalated by the coordinator to the Dean within two weeks, and corrective actions will be agreed at an extraordinary team meeting.'},
+ {m:9,tag:['Quality assurance','Plan–Do–Check–Act'],h:'Студенти оцінили курс на 2,8 з 5: «забагато теорії»',x:'Це перше опитування після семестру. Наступний набір — через 8 місяців.',
+  o:[['Обговорити на річній зустрічі команди і з наступного року додати практичні аудити замість частини лекцій',[-5,15,5],'Сильний вибір: це крок Act у циклі якості. Дані опитування змінили курс — саме це експерт хоче бачити в 2.1.2.',1],
+     ['Нічого не змінювати: одне опитування — не показник',[0,-10,-5],'Дані зібрали, але не використали. Моніторинг без реакції — найчастіша вада описів якості.'],
+     ['Терміново переписати весь курс посеред року',[-10,5,0],'Реакція є, але без аналізу і зі зривом графіка. Зміни краще планувати на наступний цикл.']],
+  s:'Student feedback collected at the end of each semester will be analysed at the annual review meeting, and the module will be adjusted for the next academic year.'},
+ {m:11,tag:['Monitoring and evaluation','Event E1.1'],h:'На відкриту лекцію прийшли 15 осіб замість 60',x:'Target для учасників відкритих заходів — 60 осіб на подію.',
+  o:[['Масово запросити студентів, щоб «добрати» кількість на наступній лекції',[0,-10,5],'Число зросте, але це не цільова група: лекція для ІТ-бізнесу. Indicator має вимірювати охоплення тих, кого ви обіцяли.'],
+     ['Записати як є і нічого не змінювати',[0,0,-10],'Indicator показав відставання, але на нього не відреагували.'],
+     ['З’ясувати причину через анкету й ІТ-асоціацію; наступна подія — гібридно, анонс через партнерів',[-5,5,10],'Сильний вибір: indicator спрацював як сигнал, а реакція спирається на дані. Це і є M&E.',1]],
+  s:'Participation in events will be monitored against target values; if the gap exceeds 25%, the outreach strategy will be revised together with partner organisations.'},
+ {m:14,tag:['Quality assurance','Deliverable D1.2 · OER'],h:'У матеріалах OER знайшли чужі зображення без ліцензії',x:'Due month пакета OER — M14. Публікація під CC BY обов’язкова за Посібником (с. 15).',
+  o:[['Опублікувати як є — ніхто не помітить',[5,-20,0],'Порушення авторського права і ліцензії CC BY. Deliverable формально здано, але він може не бути прийнятий.'],
+     ['Не публікувати OER узагалі',[0,-10,-15],'Відкриті матеріали — обов’язкова вимога, тож це вдарить і по звітності, і по індикаторах.'],
+     ['Перевірити за чеклістом, замінити зображення відкритими і опублікувати через 2 тижні',[-5,15,5],'Сильний вибір: невелика затримка, але якість і відповідність вимогам. Чекліст перед публікацією — готовий захід quality assurance.',1]],
+  s:'Before publication, all open educational resources will be checked against a licensing and accessibility checklist by the team member responsible for OER.'},
+ {m:18,tag:['Risk management 2.1.5','Task T1.2'],h:'Через відключення світла і тривоги зривається третина занять',x:'Модуль має забезпечити щонайменше 40 годин викладання на рік.',
+  o:[['Скоротити модуль цього року до 30 годин',[5,-5,-10],'Це менше мінімуму 40 годин на рік — порушення умов для модулів. Такий варіант не можна закладати навіть як запасний.'],
+     ['Записані лекції, змішаний формат і перенесення занять у межах семестру — як у таблиці ризиків',[5,5,5],'Сильний вибір: ризик передбачено заздалегідь, тому реакція швидка. Ризики воєнного часу в 2.1.5 — ознака реалістичного планування.',1],
+     ['Відпрацювати все в кінці семестру ущільнено',[0,-10,0],'Години формально набрано, але по 6 пар на день студенти засвоюють мало.']],
+  s:'Risk R1 (power outages and air-raid alerts): all lectures will be recorded and a blended format will be available, so that the minimum of 40 teaching hours per year is ensured.'},
+ {m:20,tag:['Project management','2.1.3 Project teams'],h:'Викладачка з команди йде в декретну відпустку',x:'Вона веде третину годин модуля і відповідає за OER.',
+  o:[['Перерозподілити tasks у команді, запросити гостьового лектора в межах task T1.2 і оновити план на зустрічі',[0,5,5],'Сильний вибір: команда стійка до втрати людини, а гостьовий лектор додає практичний досвід.',1],
+     ['Координатор бере всі її години на себе',[5,-10,0],'Строки збережено ціною перевантаження однієї людини. Експерт оцінює, чи команда здатна виконати проєкт.'],
+     ['Найняти зовнішню тренінгову агенцію',[-5,-5,0],'Субпідряд для модулів не застосовується (n/a): викладати має сама команда.']],
+  s:'Should a team member become unavailable, his or her tasks will be redistributed within the team, and guest lecturers may be invited within Task T1.2.'},
+ {m:30,tag:['Project management','Deliverable D1.3'],h:'Аналітична записка не готова, а due month — уже зараз',x:'Записка для посадовців (D1.3) мала бути завантажена на Портал у M30.',
+  o:[['Тихо пропустити deliverable',[-10,-5,-15],'Найгірший варіант: невиконаний deliverable без пояснень впливає на оцінку звіту.'],
+     ['Повідомити агентство, погодити нову дату M33 і зосередитися на ключових рекомендаціях',[-5,10,5],'Сильний вибір у цій ситуації. А щоквартальна звірка deliverables з due months помітила б затримку ще в M27.',1],
+     ['Подати сирий чернетковий текст',[5,-15,0],'Строк дотримано, але посадовці отримають слабкий документ, і мета «знання для політики» не досягнута.']],
+  s:'Progress on deliverables will be reviewed quarterly against their due months, so that delays are identified at least three months in advance.'},
+ {m:34,tag:['Monitoring and evaluation','Фінальний звіт'],h:'Indicator відстає від target на 30%',x:'Виконано 63 аудити відповідності CRA замість запланованих 90.',
+  o:[['Порахувати всі роботи студентів разом, щоб цифра виглядала краще',[0,-15,5],'Indicator має вимірювати те саме, що записано в 1.2. Зміна методу підрахунку в кінці проєкту — ризик для довіри до звіту.'],
+     ['Пояснити причину у звіті, показати якісні результати і провести додатковий захід у M35',[0,5,10],'Сильний вибір: чесний аналіз відставання і коригувальні заходи — саме те, що означає «monitoring and evaluation».',1],
+     ['Вказати в звіті нижчий target заднім числом',[0,-10,-10],'Target фіксується в заявці. Змінити його заднім числом не можна.']],
+  s:'Where an indicator falls behind its target, the reasons will be analysed and reported together with corrective measures and qualitative evidence.'}
+];
+const S0={t:50,q:50,i:50};
+let st={...S0},k=-1,picks=[],answered=false;
+const $=s=>document.querySelector(s),cl=v=>Math.max(0,Math.min(100,v));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('#tl').insertAdjacentHTML('beforeend',E.map((e,j)=>`<span class="dot" data-j="${j}" style="left:${(e.m-.5)/36*100}%">${e.m}</span>`).join(''));
+function meters(){ $('#meters').innerHTML=MET.map(([id,n])=>`<div class="m"><b><span>${n}</span><span>${st[id]}</span></b><div class="bar"><i style="width:${st[id]}%"></i></div></div>`).join('');}
+function tl(){ const m=k<0?0:k>=E.length?36:E[k].m; $('#fill').style.width=(m/36*100)+'%';
+  document.querySelectorAll('.dot').forEach(d=>{const j=+d.dataset.j;d.classList.toggle('done',j<k||(j===k&&answered)||k>=E.length);d.classList.toggle('now',j===k)});}
+function intro(){
+  $('#stage').innerHTML=`<div class="card"><h2>Як грати</h2>
+  <p>За 36 місяців проєкту трапиться 8 подій. На кожну оберіть одну з трьох реакцій. Рішення змінюють три шкали: <b>строки</b>, <b>якість</b> і <b>рух до indicators</b>.</p>
+  <p>Ідеальних варіантів немає: швидке рішення може коштувати якості. Після кожного вибору ви побачите, до якої частини заявки він стосується — <b>Project management</b>, <b>Quality assurance</b>, <b>Monitoring and evaluation</b> чи <b>Risk management</b> — і речення англійською для 2.1.2 або 2.1.5.</p>
+  <button class="main next" id="go">Почати з M1</button></div>`;
+  $('#go').onclick=()=>{k=0;show()};
+}
+function show(){
+  answered=false; tl(); meters();
+  const e=E[k];
+  $('#stage').innerHTML=`<div class="card ev"><span class="mon">M${e.m} · подія ${k+1} з ${E.length}</span>
+   <h2>${e.h}</h2><p>${e.x}</p>
+   <div class="opts">${e.o.map((o,j)=>`<button data-j="${j}"><b>${'АБВ'[j]}</b>${o[0]}</button>`).join('')}</div>
+   <div id="fb"></div></div>`;
+  document.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>pick(+b.dataset.j));
+  $('.opts button').focus({preventScroll:true});
+}
+function pick(j){
+  if(answered)return; answered=true;
+  const e=E[k],o=e.o[j];
+  MET.forEach(([id],n)=>st[id]=cl(st[id]+o[1][n]));
+  picks.push({e,j,best:!!o[3]});
+  document.querySelectorAll('.opts button').forEach(b=>{b.disabled=true;if(+b.dataset.j===j)b.classList.add('chosen')});
+  const d=MET.map(([,n],x)=>o[1][x]?`<span class="${o[1][x]>0?'up':'dn'}">${n} ${o[1][x]>0?'+':''}${o[1][x]}</span>`:'').filter(Boolean).join(' · ')||'Шкали без змін';
+  $('#fb').innerHTML=`<div class="fb">${e.tag.map(t=>`<span class="tag">${t}</span>`).join('')}
+   <p class="d">${d}</p><p>${o[2]}</p>
+   ${o[3]?'':`<p><b>Сильніший варіант:</b> ${e.o.find(x=>x[3])[0]}.</p>`}
+   <q>${e.s}</q></div>
+   <button class="main next" id="nx">${k<E.length-1?'Далі: M'+E[k+1].m:'Підсумок проєкту'}</button>`;
+  meters(); tl();
+  $('#nx').onclick=()=>{k++;k<E.length?show():end()};
+  $('#nx').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function end(){
+  tl(); meters();
+  const best=picks.filter(p=>p.best).length, avg=Math.round((st.t+st.q+st.i)/3);
+  const low=MET.reduce((a,b)=>st[b[0]]<st[a[0]]?b:a);
+  const prof=best>=7?'Координатор-стратег: ви реагуєте на дані і маєте механізм для кожної проблеми.':best>=4?'Надійний координатор: більшість рішень спираються на механізми, але є місця, де варто підсилити 2.1.2.':'Координатор-рятувальник: ви гасите пожежі, але без механізмів. Саме їх варто прописати в заявці.';
+  const txt=E.map(e=>e.s).join('\n');
+  $('#stage').innerHTML=`<div class="card"><span class="mon">M36 · проєкт завершено</span>
+   <h2 style="margin:10px 0 8px">Сильних рішень: ${best} з ${E.length}</h2>
+   <p>${prof}</p><p>Найслабша шкала — <b>${low[1].toLowerCase()}</b> (${st[low[0]]}). Середній бал — ${avg}.</p>
+   <h3 style="margin-top:18px">Ваші рішення</h3>
+   <ol class="res">${picks.map(p=>`<li><b>M${p.e.m}:</b> ${p.e.o[p.j][0]} ${p.best?'— <span style="color:var(--ok)">сильний вибір</span>':''}</li>`).join('')}</ol>
+   <h3 style="margin-top:18px">Речення для вашої заявки (2.1.2 і 2.1.5)</h3>
+   <p style="color:var(--mute);font-size:15px">Замініть деталі своїми: імена, місяці, методи.</p>
+   <ol class="res">${E.map(e=>`<li class="s">${esc(e.s)}</li>`).join('')}</ol>
+   <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px">
+   <button class="main" id="cp">Скопіювати речення</button><button id="again">Пройти ще раз</button></div>
+   <p id="cpm" style="color:var(--mute);font-size:14px" aria-live="polite"></p></div>`;
+  $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('#cpm').textContent='Скопійовано.'}catch(e){$('#cpm').textContent='Не вдалося скопіювати: виділіть речення вручну.'}};
+  $('#again').onclick=()=>{st={...S0};k=-1;picks=[];answered=false;meters();tl();intro()};
+}
+meters(); tl(); intro();
+}
+
+</script>
+<script>
+{
+const V={'#wp':'v-wp','#coordinator':'v-co'};
+function route(){
+  const id=V[location.hash]||'home';
+  for(const x of ['home','v-wp','v-co'])document.getElementById(x).hidden=x!==id;
+  window.scrollTo(0,0);
+  document.title=id==='v-wp'?'Збери робочий пакет':id==='v-co'?'Координатор модуля':'Вправи до заявки Жана Моне';
+}
+addEventListener('hashchange',route);route();
 }
 </script>
 </body>
